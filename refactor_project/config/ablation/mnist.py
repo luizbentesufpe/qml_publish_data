@@ -26,6 +26,52 @@ _MN_BASE: Dict[str, Any] = {
 }
 
 MNIST_SCENARIOS = [
+    # ── S3: +hard budget ──────────────────────────────────────────
+    {
+        "name": "mn_s3_hard_budget",
+        "semantics_flag": "strong",
+        "notes": (
+            "S2 + hard budget blocking. "
+            "CNOT_budget=7 reflete a dimensionalidade intermediária "
+            "(8 features PCA) — dataset real com fronteira de "
+            "decisão desconhecida a priori (diferente de Blobs/Círculos, "
+            "geometricamente definidos por construção), então o budget "
+            "aqui é mais uma restrição de custo/executabilidade em QHW "
+            "do que uma hipótese sobre a complexidade mínima necessária."
+        ),
+        "overrides": {
+            **_MN_BASE,
+            "freeze_enc_params": False,
+            "use_focal": False,
+            "hard_block_budget": True,
+            "thr_mode": "soft",
+            "thr_policy": "youden",
+        },
+    },
+    # ── S4: +focal loss ───────────────────────────────────────────
+    {
+        "name": "mn_s4_focal",
+        "semantics_flag": "strong",
+        "notes": (
+            "S3 + focal loss. "
+            "FULL: todos os componentes — referência final MNIST (3 vs 8). "
+            "Dataset 50/50: ganho de focal loss deve ser pequeno "
+            "quanto a desbalanceamento, mas o par 3/8 tem overlap "
+            "visual real (ambíguo mesmo para humanos em letra ruim) — "
+            "focal loss pode ainda ajudar focando em exemplos "
+            "genuinamente difíceis de separar após a redução PCA, "
+            "diferente dos datasets sintéticos (Blobs/Círculos/Stripes) "
+            "onde a dificuldade é inteiramente controlada pela geração."
+        ),
+        "overrides": {
+            **_MN_BASE,
+            "freeze_enc_params": False,
+            "use_focal": True,
+            "hard_block_budget": True,
+            "thr_mode": "soft",
+            "thr_policy": "youden",
+        },
+    },
     # ── S0: baseline ─────────────────────────────────────────────
     {
         "name": "mn_s0_baseline",
@@ -92,52 +138,6 @@ MNIST_SCENARIOS = [
             "freeze_enc_params": False,
             "use_focal": False,
             "hard_block_budget": False,
-            "thr_mode": "soft",
-            "thr_policy": "youden",
-        },
-    },
-    # ── S3: +hard budget ──────────────────────────────────────────
-    {
-        "name": "mn_s3_hard_budget",
-        "semantics_flag": "strong",
-        "notes": (
-            "S2 + hard budget blocking. "
-            "CNOT_budget=7 reflete a dimensionalidade intermediária "
-            "(8 features PCA) — dataset real com fronteira de "
-            "decisão desconhecida a priori (diferente de Blobs/Círculos, "
-            "geometricamente definidos por construção), então o budget "
-            "aqui é mais uma restrição de custo/executabilidade em QHW "
-            "do que uma hipótese sobre a complexidade mínima necessária."
-        ),
-        "overrides": {
-            **_MN_BASE,
-            "freeze_enc_params": False,
-            "use_focal": False,
-            "hard_block_budget": True,
-            "thr_mode": "soft",
-            "thr_policy": "youden",
-        },
-    },
-    # ── S4: +focal loss ───────────────────────────────────────────
-    {
-        "name": "mn_s4_focal",
-        "semantics_flag": "strong",
-        "notes": (
-            "S3 + focal loss. "
-            "FULL: todos os componentes — referência final MNIST (3 vs 8). "
-            "Dataset 50/50: ganho de focal loss deve ser pequeno "
-            "quanto a desbalanceamento, mas o par 3/8 tem overlap "
-            "visual real (ambíguo mesmo para humanos em letra ruim) — "
-            "focal loss pode ainda ajudar focando em exemplos "
-            "genuinamente difíceis de separar após a redução PCA, "
-            "diferente dos datasets sintéticos (Blobs/Círculos/Stripes) "
-            "onde a dificuldade é inteiramente controlada pela geração."
-        ),
-        "overrides": {
-            **_MN_BASE,
-            "freeze_enc_params": False,
-            "use_focal": True,
-            "hard_block_budget": True,
             "thr_mode": "soft",
             "thr_policy": "youden",
         },

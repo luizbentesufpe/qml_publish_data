@@ -196,7 +196,9 @@ def train_final_model_end2end(
                 return_info=False,
             )
             sens_r, spec_r, fpr_r = _rates_from_thr(ytr, probs_tr, float(thr_star))
-            auc_m, sens_m = eval_metrics_final(model, X_fit, Y_fit, thr=thr_star, device=DEVICE)
+            auc_m, sens_m, _acc_m, _f1_m = eval_metrics_final(
+                model, X_fit, Y_fit, thr=thr_star, device=DEVICE
+            )
 
             logger.log_to_file(
                 "final_train",
@@ -227,9 +229,12 @@ def train_final_model_end2end(
         logger=logger,
         return_info=False,
     )
-    auc_te, sens_te = eval_metrics_final(model, X_te, Y_te, thr=thr_star, device=DEVICE)
+    auc_te, sens_te, acc_te, f1_te = eval_metrics_final(
+        model, X_te, Y_te, thr=thr_star, device=DEVICE
+    )
     logger.log_to_file(
-        "final_test", f"[TEST] thr*={thr_star:.3f} AUC={auc_te:.4f} SENS@thr*={sens_te:.4f}"
+        "final_test",
+        f"[TEST] thr*={thr_star:.3f} AUC={auc_te:.4f} SENS@thr*={sens_te:.4f} ACC@thr*={acc_te:.4f} F1@thr*={f1_te:.4f}",
     )
     try:
         with torch.no_grad():
@@ -245,6 +250,8 @@ def train_final_model_end2end(
                 _enc["thr_star"] = float(thr_star)
                 _enc["auc_te"] = float(auc_te)
                 _enc["sens_te"] = float(sens_te)
+                _enc["acc_te"] = float(acc_te)
+                _enc["f1_te"] = float(f1_te)
                 if hasattr(model, "theta"):
                     _enc["theta"] = model.theta.detach().cpu().numpy()
                 _enc["head_weight"] = model.head.weight.detach().cpu().numpy()
@@ -292,19 +299,21 @@ def train_final_model_end2end(
         logger.log_to_file("circuit", f"[WARN] could not save posttrain circuit: {e}")
 
     if return_model:
-        return auc_te, sens_te, float(thr_star), model
-    return auc_te, sens_te, float(thr_star)
+        return auc_te, sens_te, float(thr_star), acc_te, f1_te, model
+    return auc_te, sens_te, float(thr_star), acc_te, f1_te
+
 
 def evaluate_final_model_posthoc_noise(
-trained_model,
-arch_mat: torch.Tensor,
-n_qubits: int,
-X_te,
-Y_te,
-cfg: Config,
-logger: Logger,
-device: torch.device | str,
-thr_star: float,):
+    trained_model,
+    arch_mat: torch.Tensor,
+    n_qubits: int,
+    X_te,
+    Y_te,
+    cfg: Config,
+    logger: Logger,
+    device: torch.device | str,
+    thr_star: float,
+):
     DEVICE = torch.device(device)
     arch_mat = sanitize_architecture(arch_mat, int(n_qubits)).to(DEVICE)
 
@@ -327,7 +336,7 @@ thr_star: float,):
     noisy_model.load_state_dict(trained_model.state_dict(), strict=False)
     noisy_model.eval()
 
-    auc_noisy, sens_noisy = eval_metrics_final(
+    auc_noisy, sens_noisy, acc_noisy, f1_noisy = eval_metrics_final(
         noisy_model, X_te, Y_te, thr=float(thr_star), device=DEVICE
     )
     logger.log_to_file(
@@ -335,4 +344,4 @@ thr_star: float,):
         f"[POST-HOC NOISE] thr*(reused)={thr_star:.3f} "
         f"AUC={auc_noisy:.4f} SENS@thr*={sens_noisy:.4f}",
     )
-    return float(auc_noisy), float(sens_noisy)
+    return float(auc_noisy), float(sens_noisy), float(acc_noisy), float(f1_noisy)

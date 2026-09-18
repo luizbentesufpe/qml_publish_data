@@ -22,7 +22,6 @@ from refactor_project.model.arch_train import (
     train_final_model_end2end,
 )
 from refactor_project.model.math.cost import measure_cost_from_arch
-from refactor_project.model.util.lmax import compute_adaptive_l_max
 from refactor_project.model.util.util import make_cfg_for_qubits
 from refactor_project.util.util import Logger, dump_run_metadata, set_seeds
 
@@ -137,14 +136,14 @@ def _run_one_seed_higgs(
     # ── Config por nq ─────────────────────────────────────────────────────
     cfg_nq = make_cfg_for_qubits(cfg_base, int(nq), n_train=len(XtrS), in_dim=in_dim)
     _l_max_used = int(cfg_nq.L_max)  # valor efetivamente usado (para log)
-    if cfg_nq.l_max_adaptive:
-        _l_max_used = compute_adaptive_l_max(
-            in_dim=int(in_dim),
-            factor=float(cfg_nq.l_max_factor),
-            floor=int(cfg_nq.L_max),
-            cap=40,
-        )
-        cfg_nq.L_max = _l_max_used  # sobrescreve L_max original
+    # if cfg_nq.l_max_adaptive:
+    #     _l_max_used = compute_adaptive_l_max(
+    #         in_dim=int(in_dim),
+    #         factor=float(cfg_nq.l_max_factor),
+    #         floor=int(cfg_nq.L_max),
+    #         cap=40,
+    #     )
+    #     cfg_nq.L_max = _l_max_used  # sobrescreve L_max original
 
     # Higgs: d=28 — feature bank dinâmico DESATIVADO por consistência com
     # os demais datasets do paper (CC/MM/BN/BCW). O agente seleciona
@@ -186,9 +185,8 @@ def _run_one_seed_higgs(
             "percent_search": PERCENT_SEARCH,
             "percent_eval": PERCENT_EVAL,
             "subset_size": int(subset_size),
-            "l_max_adaptive": bool(cfg_nq.l_max_adaptive),
-            "l_max_factor": float(cfg_nq.l_max_factor),
-            "l_max_used": int(_l_max_used),
+            "l_max_adaptive": False,
+            "l_max_used": int(cfg_nq.L_max),
             "l_max_basis": "ENC_budget",
             # Metadados específicos do Higgs — facilita análise post-hoc
             # da hipótese "α amplifica high-level sobre low-level"
@@ -223,7 +221,7 @@ def _run_one_seed_higgs(
     )
 
     # ── Final holdout ─────────────────────────────────────────────────────
-    auc_ho, sens_ho, thr_ho, trained_model = train_final_model_end2end(
+    auc_ho, sens_ho, thr_ho, acc_ho, f1_ho, trained_model = train_final_model_end2end(
         arch_mat,
         int(best_nq),
         X_train_all,
@@ -238,16 +236,18 @@ def _run_one_seed_higgs(
     )
 
     # ── Final holdout (noisy) ─────────────────────────────────────────────
-    auc_with_noise, sens_with_noise = evaluate_final_model_posthoc_noise(
-        trained_model,
-        arch_mat,
-        int(best_nq),
-        X_holdout,
-        Y_holdout,
-        cfg_nq,
-        noise_logger,
-        device=DEVICE,
-        thr_star=thr_ho,
+    auc_with_noise, sens_with_noise, acc_with_noise, f1_with_noise = (
+        evaluate_final_model_posthoc_noise(
+            trained_model,
+            arch_mat,
+            int(best_nq),
+            X_holdout,
+            Y_holdout,
+            cfg_nq,
+            noise_logger,
+            device=DEVICE,
+            thr_star=thr_ho,
+        )
     )
     thr_with_noise = thr_ho
 
@@ -296,11 +296,15 @@ def _run_one_seed_higgs(
             "thr_star": float(thr_ho),
             "auc": float(auc_ho),
             "sens@thr*": float(sens_ho),
+            "acc": float(acc_ho),
+            "f1": float(f1_ho),
         },
         "holdout_noisy": {
             "thr_star": float(thr_with_noise),
             "auc": float(auc_with_noise),
             "sens@thr*": float(sens_with_noise),
+            "acc": float(acc_with_noise),
+            "f1": float(f1_with_noise),
             "noise_p": float(getattr(cfg_nq, "noise_p", 0.01)),
         },
         "perf": float(perf),

@@ -3,7 +3,6 @@ from typing import Any, Dict, List, Optional
 
 import numpy as np
 import torch
-import torch as _torch
 
 from refactor_project.data.blobs import _feature_names, load_blobs_pool
 from refactor_project.data.util import (
@@ -28,24 +27,29 @@ def _run_one_seed_blobs(
     sc_dir: Path,
     PERCENT_SEARCH: int,
     PERCENT_EVAL: int,
+    n_features: int = 2,
+    cluster_std: float = 1.0,
     data_dir: str = "data",
 ) -> Dict[str, Any]:
     """
     Executa um run completo (search → nested CV → holdout) para
     uma combinação (seed, nq) do dataset Blobs.
 
-    Diferente dos demais runners: n_features e cluster_std NÃO são
-    fixos — são lidos de cfg_base (setados pelos overrides do
-    cenário via apply_overrides), permitindo que o mesmo runner sirva
-    tanto os cenários S0-S4 (2D) quanto os cenários de alta
+    Diferente dos demais runners: n_features e cluster_std NÃO fazem
+    parte de cfg_base/Config (apply_overrides é estrito e rejeita
+    chaves que não são campos reais de Config) — são passados aqui
+    como parâmetros explícitos, lidos pelo main_blobs.py direto do
+    dict do cenário (chaves "n_features"/"cluster_std", irmãs de
+    "overrides", não dentro dele). Isso permite que o mesmo runner
+    sirva tanto os cenários S0-S4 (2D) quanto os cenários de alta
     dimensionalidade (bl_hd_d4, bl_hd_d8, bl_hd_d16, bl_hd_d32).
     """
-    _torch.set_num_threads(1)
+
     DEVICE = "cpu"
     set_seeds(seed)
 
-    n_features = int(getattr(cfg_base, "n_features", 2))
-    cluster_std = float(getattr(cfg_base, "cluster_std", 1.0))
+    n_features = int(n_features)
+    cluster_std = float(cluster_std)
     FEATURE_NAMES: List[str] = _feature_names(n_features)
 
     nq_dir = sc_dir / f"nq{nq}" / f"seed{seed}"
@@ -66,7 +70,10 @@ def _run_one_seed_blobs(
         data_dir=data_dir,
     )
     tr_idx, ho_idx = split_holdout(
-        X_full, Y_full, frac=float(cfg_base.holdout_frac), seed=seed,
+        X_full,
+        Y_full,
+        frac=float(cfg_base.holdout_frac),
+        seed=seed,
     )
     X_train_all, Y_train_all = X_full[tr_idx], Y_full[tr_idx]
     X_holdout, Y_holdout = X_full[ho_idx], Y_full[ho_idx]
@@ -125,27 +132,55 @@ def _run_one_seed_blobs(
 
     # ── RL Search ─────────────────────────────────────────────────────────
     arch_mat, best_nq, best_proxy = run_arch_search_end2end(
-        XtrS, YtrS, XvaS, YvaS,
-        cfg=cfg_nq, logger=nq_logger, seed=seed, device=DEVICE,
+        XtrS,
+        YtrS,
+        XvaS,
+        YvaS,
+        cfg=cfg_nq,
+        logger=nq_logger,
+        seed=seed,
+        device=DEVICE,
     )
     arch_mat = sanitize_architecture(arch_mat, int(best_nq))
 
     # ── Nested CV em TRAIN_ALL ────────────────────────────────────────────
     nested = nested_cv_eval_fixed_arch(
-        arch_mat, X_train_all, Y_train_all,
-        cfg=cfg_nq, n_qubits=int(best_nq), logger=nq_logger, seed=seed, device=DEVICE,
+        arch_mat,
+        X_train_all,
+        Y_train_all,
+        cfg=cfg_nq,
+        n_qubits=int(best_nq),
+        logger=nq_logger,
+        seed=seed,
+        device=DEVICE,
     )
 
     # ── Final holdout ─────────────────────────────────────────────────────
-    auc_ho, sens_ho, thr_ho = train_final_model_end2end(
-        arch_mat, int(best_nq), X_train_all, Y_train_all, X_holdout, Y_holdout,
-        cfg_nq, nq_logger, device=DEVICE, noise=False,
+    auc_ho, sens_ho, thr_ho, acc_ho, f1_ho = train_final_model_end2end(
+        arch_mat,
+        int(best_nq),
+        X_train_all,
+        Y_train_all,
+        X_holdout,
+        Y_holdout,
+        cfg_nq,
+        nq_logger,
+        device=DEVICE,
+        noise=False,
     )
 
     # ── Final holdout (com ruído) ──────────────────────────────────────────
-    auc_with_noise, sens_with_noise, thr_with_noise = train_final_model_end2end(
-        arch_mat, int(best_nq), X_train_all, Y_train_all, X_holdout, Y_holdout,
-        cfg_nq, noise_logger, device=DEVICE, noise=True,
+    auc_with_noise, sens_with_noise, thr_with_noise, acc_with_noise, f1_with_noise = train_final_model_end2end(
+        arch_mat,
+        int(best_nq),
+        X_train_all,
+        Y_train_all,
+        X_holdout,
+        Y_holdout,
+        cfg_nq,
+        noise_logger,
+        device=DEVICE,
+        noise=True,
     )
 
     # ── Lê α/β do logger isolado por seed ──────────────────────────────────
@@ -180,11 +215,15 @@ def _run_one_seed_blobs(
             "thr_star": float(thr_ho),
             "auc": float(auc_ho),
             "sens@thr*": float(sens_ho),
+            "acc": float(acc_ho),
+            "f1": float(f1_ho),
         },
         "holdout_noisy": {
             "thr_star": float(thr_with_noise),
             "auc": float(auc_with_noise),
             "sens@thr*": float(sens_with_noise),
+            "acc": float(acc_with_noise),
+            "f1": float(f1_with_noise),
             "noise_p": float(getattr(cfg_nq, "noise_p", 0.01)),
         },
         "perf": float(perf),

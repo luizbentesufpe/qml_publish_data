@@ -28,6 +28,7 @@ from refactor_project.model.math.cost import pareto_front
 from refactor_project.util.util import (
     Logger,
     _pearson,
+    _plot_alpha_bar_cross_circle,
     _plot_alpha_bar_moons,
     _spearman,
     dump_run_metadata,
@@ -241,7 +242,7 @@ def main_cross_circle(DEBUG: bool = False) -> None:
 
             if alpha_per_seed:
                 bar_path = sc_dir / f"alpha_bar_{sc_tag_}.png"
-                _plot_alpha_bar_moons(
+                _plot_alpha_bar_cross_circle(
                     alpha_per_seed=alpha_per_seed,
                     out_path=str(bar_path),
                     title=(

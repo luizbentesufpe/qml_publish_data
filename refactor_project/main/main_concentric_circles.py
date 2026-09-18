@@ -147,8 +147,12 @@ def main_concentric_circles(DEBUG: bool = False) -> None:
             with open(corr_csv, "w", newline="") as f:
                 csv.writer(f).writerow(
                     [
-                        "scenario_tag", "seed", "nq_requested", "best_nq",
-                        "best_proxy_rl", "final_auc_nested",
+                        "scenario_tag",
+                        "seed",
+                        "nq_requested",
+                        "best_nq",
+                        "best_proxy_rl",
+                        "final_auc_nested",
                     ]
                 )
 
@@ -157,7 +161,9 @@ def main_concentric_circles(DEBUG: bool = False) -> None:
         print(f"[parallel] {len(SEEDS)} seeds × {len(QUBITS_LIST)} qubits → n_jobs={N_JOBS}")
 
         raw_results = Parallel(
-            n_jobs=N_JOBS, backend="loky", verbose=10,
+            n_jobs=N_JOBS,
+            backend="loky",
+            verbose=10,
         )(
             delayed(_run_one_seed_concentric_circles)(
                 seed=seed,
@@ -196,8 +202,15 @@ def main_concentric_circles(DEBUG: bool = False) -> None:
                     for nq_str, obj in rlqcv.items():
                         w.writerow(
                             [
-                                str(sc_tag_), int(seed), int(nq_str), obj["best_nq"],
-                                ("" if obj["best_proxy_rl"] is None else float(obj["best_proxy_rl"])),
+                                str(sc_tag_),
+                                int(seed),
+                                int(nq_str),
+                                obj["best_nq"],
+                                (
+                                    ""
+                                    if obj["best_proxy_rl"] is None
+                                    else float(obj["best_proxy_rl"])
+                                ),
                                 float(obj["nested_cv"]["auc_mean"]),
                             ]
                         )
@@ -205,7 +218,9 @@ def main_concentric_circles(DEBUG: bool = False) -> None:
                 logger.log_to_file("corr", f"[WARN] corr csv: {e}")
 
             best: Optional[Dict[str, Any]] = max(
-                rlqcv.values(), key=lambda x: x["perf"], default=None,
+                rlqcv.values(),
+                key=lambda x: x["perf"],
+                default=None,
             )
             if best is not None:
                 best = {"seed": int(seed), "n_qubits": best["nq"], **best}
@@ -268,7 +283,10 @@ def main_concentric_circles(DEBUG: bool = False) -> None:
 
         if str(cfg_base.ci_method).lower() == "bootstrap":
             perf_mean, perf_lo, perf_hi = mean_ci_bootstrap(
-                perf_list, B=int(cfg_base.bootstrap_B), alpha=float(cfg_base.ci_alpha), seed=0,
+                perf_list,
+                B=int(cfg_base.bootstrap_B),
+                alpha=float(cfg_base.ci_alpha),
+                seed=0,
             )
         else:
             perf_mean, perf_lo, perf_hi = mean_ci_t(perf_list, alpha=float(cfg_base.ci_alpha))
@@ -330,7 +348,9 @@ def main_concentric_circles(DEBUG: bool = False) -> None:
                     f"pearson={pr:.3f} spearman={sr:.3f} (rl_proxy vs final_auc)",
                 )
                 scenario_result["corr_rlproxy_vs_finalauc"] = {
-                    "n": int(len(rows)), "pearson": float(pr), "spearman": float(sr),
+                    "n": int(len(rows)),
+                    "pearson": float(pr),
+                    "spearman": float(sr),
                 }
         except Exception as e:
             logger.log_to_file("corr", f"[WARN] correlação falhou: {e}")
@@ -343,8 +363,11 @@ def main_concentric_circles(DEBUG: bool = False) -> None:
         all_scenarios_results.append(
             {
                 "scenario": {
-                    "name": sc_name, "tag": sc_tag_, "overrides": sc_over,
-                    "semantics_flag": sc_sem, "notes": sc_note,
+                    "name": sc_name,
+                    "tag": sc_tag_,
+                    "overrides": sc_over,
+                    "semantics_flag": sc_sem,
+                    "notes": sc_note,
                 },
                 "summary": {
                     "rlqcv_perf_ci95": scenario_result["rlqcv_perf_ci95"],
@@ -374,11 +397,11 @@ def main_concentric_circles(DEBUG: bool = False) -> None:
 if __name__ == "__main__":
     import argparse
 
-    parser = argparse.ArgumentParser(
-        description="Ablation study on Concentric Circles dataset"
-    )
+    parser = argparse.ArgumentParser(description="Ablation study on Concentric Circles dataset")
     parser.add_argument(
-        "--debug", action="store_true", help="Run in DEBUG mode (minimal episodes, 1 seed)",
+        "--debug",
+        action="store_true",
+        help="Run in DEBUG mode (minimal episodes, 1 seed)",
     )
     args = parser.parse_args()
 

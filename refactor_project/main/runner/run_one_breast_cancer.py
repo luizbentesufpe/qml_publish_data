@@ -3,7 +3,6 @@ from typing import Any, Dict, List, Optional
 
 import numpy as np
 import torch
-import torch as _torch
 
 from refactor_project.data.breast_cancer import load_breast_cancer_pool
 from refactor_project.data.util import (
@@ -20,8 +19,15 @@ from refactor_project.util.util import Logger, dump_run_metadata, set_seeds
 
 #: Nomes semânticos das 9 features — usados nos JSONs e gráficos
 FEATURE_NAMES: List[str] = [
-    "radius", "texture", "perimeter", "area", "smoothness",
-    "compactness", "concavity", "concave_points", "symmetry"
+    "radius",
+    "texture",
+    "perimeter",
+    "area",
+    "smoothness",
+    "compactness",
+    "concavity",
+    "concave_points",
+    "symmetry",
 ]
 
 
@@ -58,7 +64,6 @@ def _run_one_seed_breast_cancer(
     """
     # DEVICE forçado para CPU: PennyLane não é multi-GPU-safe em subprocessos
 
-    _torch.set_num_threads(1)
     DEVICE = "cpu"
     set_seeds(seed)  # crítico: deve ser a primeira chamada dentro do worker
 
@@ -167,7 +172,7 @@ def _run_one_seed_breast_cancer(
     )
 
     # ── Final holdout ─────────────────────────────────────────────────────
-    auc_ho, sens_ho, thr_ho = train_final_model_end2end(
+    auc_ho, sens_ho, thr_ho, acc_ho, f1_ho = train_final_model_end2end(
         arch_mat,
         int(best_nq),
         X_train_all,
@@ -180,21 +185,21 @@ def _run_one_seed_breast_cancer(
         noise=False,
     )
 
-
     # ── Final holdout ─────────────────────────────────────────────────────
-    auc_with_noise, sens_with_noise, thr_with_noise = train_final_model_end2end(
-        arch_mat,
-        int(best_nq),
-        X_train_all,
-        Y_train_all,
-        X_holdout,
-        Y_holdout,
-        cfg_nq,
-        noise_logger,
-        device=DEVICE,
-        noise=True,
+    auc_with_noise, sens_with_noise, thr_with_noise, acc_with_noise, f1_with_noise = (
+        train_final_model_end2end(
+            arch_mat,
+            int(best_nq),
+            X_train_all,
+            Y_train_all,
+            X_holdout,
+            Y_holdout,
+            cfg_nq,
+            noise_logger,
+            device=DEVICE,
+            noise=True,
+        )
     )
-
 
     # ── Lê α/β do logger isolado por seed (sem colisão entre workers) ─────
     _alpha_final: Optional[List[float]] = None
@@ -241,12 +246,16 @@ def _run_one_seed_breast_cancer(
             "thr_star": float(thr_ho),
             "auc": float(auc_ho),
             "sens@thr*": float(sens_ho),
+            "acc": float(acc_ho),
+            "f1": float(f1_ho),
         },
-        "holdout_noisy": {           # ← adiciona
-            "thr_star":  float(thr_with_noise),
-            "auc":       float(auc_with_noise),
+        "holdout_noisy": {
+            "thr_star": float(thr_with_noise),
+            "auc": float(auc_with_noise),
             "sens@thr*": float(sens_with_noise),
-            "noise_p":   float(getattr(cfg_nq, "noise_p", 0.01)),
+            "acc": float(acc_with_noise),
+            "f1": float(f1_with_noise),
+            "noise_p": float(getattr(cfg_nq, "noise_p", 0.01)),
         },
         "perf": float(perf),
         "cost": float(cost),

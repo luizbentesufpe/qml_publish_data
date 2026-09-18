@@ -136,9 +136,11 @@ def compute_auto_config(
     # budget_penalty: proporcional a L_max
     budget_penalty = round(max(1.0, l_max / 10.0), 1)
 
-    # inner_train_subset_size: clamp ao dataset real
+    # inner_train_subset_size: 30% do n_train, floor=batch*8, cap=2048
+    # Escala automaticamente com o dataset — evita OOM em datasets pequenos
+    # Referência: Fedus et al. (ICML 2020) — benefício marginal diminui além de 30%
     floor_subset = batch_size * 8
-    subset = max(floor_subset, min(2048, n_train))
+    subset = max(floor_subset, min(2048, int(n_train * 0.30)))
 
     return AutoConfigResult(
         in_dim=in_dim,

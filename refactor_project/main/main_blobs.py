@@ -131,7 +131,11 @@ def main_blobs(
         sc_tag_ = scenario_tag(sc_name)
         sc_sem = str(sc.get("semantics_flag", "strong"))
         sc_note = str(sc.get("notes", ""))
-        n_features = int(sc_over.get("n_features", 2))
+        # n_features/cluster_std são chaves do cenário, IRMÃS de "overrides"
+        # (não fazem parte de Config — ver comentário em scenarios_blobs.py
+        # e run_one_blobs.py sobre por que apply_overrides os rejeitaria)
+        n_features = int(sc.get("n_features", 2))
+        cluster_std = float(sc.get("cluster_std", 1.0))
 
         print(f"\n{'─' * 68}")
         print(f"  Cenário: {sc_name}  [{sc_tag_}]  (n_features={n_features})")
@@ -154,6 +158,7 @@ def main_blobs(
                 "overrides": sc_over,
                 "dataset": "blobs",
                 "n_features": n_features,
+                "cluster_std": cluster_std,
                 "percent_search": PERCENT_SEARCH,
                 "percent_eval": PERCENT_EVAL,
                 "seeds": SEEDS,
@@ -167,8 +172,12 @@ def main_blobs(
             with open(corr_csv, "w", newline="") as f:
                 csv.writer(f).writerow(
                     [
-                        "scenario_tag", "seed", "nq_requested", "best_nq",
-                        "best_proxy_rl", "final_auc_nested",
+                        "scenario_tag",
+                        "seed",
+                        "nq_requested",
+                        "best_nq",
+                        "best_proxy_rl",
+                        "final_auc_nested",
                     ]
                 )
 
@@ -177,7 +186,9 @@ def main_blobs(
         print(f"[parallel] {len(SEEDS)} seeds × {len(QUBITS_LIST)} qubits → n_jobs={N_JOBS}")
 
         raw_results = Parallel(
-            n_jobs=N_JOBS, backend="loky", verbose=10,
+            n_jobs=N_JOBS,
+            backend="loky",
+            verbose=10,
         )(
             delayed(_run_one_seed_blobs)(
                 seed=seed,
@@ -188,6 +199,8 @@ def main_blobs(
                 sc_dir=sc_dir,
                 PERCENT_SEARCH=PERCENT_SEARCH,
                 PERCENT_EVAL=PERCENT_EVAL,
+                n_features=n_features,
+                cluster_std=cluster_std,
             )
             for seed in SEEDS
             for nq in QUBITS_LIST
@@ -216,8 +229,15 @@ def main_blobs(
                     for nq_str, obj in rlqcv.items():
                         w.writerow(
                             [
-                                str(sc_tag_), int(seed), int(nq_str), obj["best_nq"],
-                                ("" if obj["best_proxy_rl"] is None else float(obj["best_proxy_rl"])),
+                                str(sc_tag_),
+                                int(seed),
+                                int(nq_str),
+                                obj["best_nq"],
+                                (
+                                    ""
+                                    if obj["best_proxy_rl"] is None
+                                    else float(obj["best_proxy_rl"])
+                                ),
                                 float(obj["nested_cv"]["auc_mean"]),
                             ]
                         )
@@ -225,7 +245,9 @@ def main_blobs(
                 logger.log_to_file("corr", f"[WARN] corr csv: {e}")
 
             best: Optional[Dict[str, Any]] = max(
-                rlqcv.values(), key=lambda x: x["perf"], default=None,
+                rlqcv.values(),
+                key=lambda x: x["perf"],
+                default=None,
             )
             if best is not None:
                 best = {"seed": int(seed), "n_qubits": best["nq"], **best}
@@ -288,7 +310,10 @@ def main_blobs(
 
         if str(cfg_base.ci_method).lower() == "bootstrap":
             perf_mean, perf_lo, perf_hi = mean_ci_bootstrap(
-                perf_list, B=int(cfg_base.bootstrap_B), alpha=float(cfg_base.ci_alpha), seed=0,
+                perf_list,
+                B=int(cfg_base.bootstrap_B),
+                alpha=float(cfg_base.ci_alpha),
+                seed=0,
             )
         else:
             perf_mean, perf_lo, perf_hi = mean_ci_t(perf_list, alpha=float(cfg_base.ci_alpha))
@@ -304,6 +329,7 @@ def main_blobs(
                 "notes": sc_note,
                 "dataset": "blobs",
                 "n_features": n_features,
+                "cluster_std": cluster_std,
             },
             "meta": {
                 "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
@@ -350,7 +376,9 @@ def main_blobs(
                     f"pearson={pr:.3f} spearman={sr:.3f} (rl_proxy vs final_auc)",
                 )
                 scenario_result["corr_rlproxy_vs_finalauc"] = {
-                    "n": int(len(rows)), "pearson": float(pr), "spearman": float(sr),
+                    "n": int(len(rows)),
+                    "pearson": float(pr),
+                    "spearman": float(sr),
                 }
         except Exception as e:
             logger.log_to_file("corr", f"[WARN] correlação falhou: {e}")
@@ -363,8 +391,11 @@ def main_blobs(
         all_scenarios_results.append(
             {
                 "scenario": {
-                    "name": sc_name, "tag": sc_tag_, "overrides": sc_over,
-                    "semantics_flag": sc_sem, "notes": sc_note,
+                    "name": sc_name,
+                    "tag": sc_tag_,
+                    "overrides": sc_over,
+                    "semantics_flag": sc_sem,
+                    "notes": sc_note,
                 },
                 "summary": {
                     "rlqcv_perf_ci95": scenario_result["rlqcv_perf_ci95"],
@@ -398,10 +429,15 @@ if __name__ == "__main__":
         description="Ablation study on Blobs dataset (incl. testes de alta dimensionalidade)"
     )
     parser.add_argument(
-        "--debug", action="store_true", help="Run in DEBUG mode (minimal episodes, 1 seed)",
+        "--debug",
+        action="store_true",
+        help="Run in DEBUG mode (minimal episodes, 1 seed)",
     )
     parser.add_argument(
-        "--scenarios", type=str, nargs="+", default=None,
+        "--scenarios",
+        type=str,
+        nargs="+",
+        default=None,
         help="Roda só os cenários com esses nomes (default: todos, S0-S4 + high-dim)",
     )
     args = parser.parse_args()

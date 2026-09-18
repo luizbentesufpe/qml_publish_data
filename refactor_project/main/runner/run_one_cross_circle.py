@@ -1,7 +1,6 @@
 from pathlib import Path
 
 import torch
-import torch as _torch
 
 from refactor_project.data.cross_circle import load_circle_cross_pool_flatten
 from refactor_project.data.util import (
@@ -27,7 +26,6 @@ def _run_one_seed_cross_circle(
     PERCENT_SEARCH: int,
     PERCENT_EVAL: int,
 ) -> dict:
-    _torch.set_num_threads(1)
     DEVICE = "cpu"  # forçado: PennyLane não é multi-GPU-safe em subprocessos
     set_seeds(seed)  # crítico: dentro do worker
 
@@ -101,7 +99,7 @@ def _run_one_seed_cross_circle(
     )
 
     # ── Final holdout ─────────────────────────────────────────────────────
-    auc_ho, sens_ho, thr_ho = train_final_model_end2end(
+    auc_ho, sens_ho, thr_ho, acc_ho, f1_ho = train_final_model_end2end(
         arch_mat,
         int(best_nq),
         X_train_all,
@@ -114,9 +112,8 @@ def _run_one_seed_cross_circle(
         noise=False,
     )
 
-
     # ── Final holdout ─────────────────────────────────────────────────────
-    auc_with_noise, sens_with_noise, thr_with_noise = train_final_model_end2end(
+    auc_with_noise, sens_with_noise, thr_with_noise, acc_with_noise, f1_with_noise = train_final_model_end2end(
         arch_mat,
         int(best_nq),
         X_train_all,
@@ -135,7 +132,7 @@ def _run_one_seed_cross_circle(
     try:
         _pt_path = nq_dir / "logs" / "enc_params_final.pt"
         if _pt_path.exists():
-            _enc = torch.load(str(_pt_path), weights_only=True, map_location="cpu")
+            _enc = torch.load(str(_pt_path), weights_only=False, map_location="cpu")
             _alpha_final = _enc.get("alpha", None)
             _beta_final = _enc.get("beta", None)
             if _alpha_final is not None:
@@ -157,12 +154,20 @@ def _run_one_seed_cross_circle(
         "best_proxy_rl": (None if best_proxy is None else float(best_proxy)),
         "arch_mat": arch_mat.cpu().numpy().tolist(),
         "nested_cv": nested,
-        "holdout": {"thr_star": float(thr_ho), "auc": float(auc_ho), "sens@thr*": float(sens_ho)},
-        "holdout_noisy": {           # ← adiciona
-            "thr_star":  float(thr_with_noise),
-            "auc":       float(auc_with_noise),
+        "holdout": {
+            "thr_star": float(thr_ho),
+            "auc": float(auc_ho),
+            "sens@thr*": float(sens_ho),
+            "acc": float(acc_ho),
+            "f1": float(f1_ho),
+        },
+        "holdout_noisy": {
+            "thr_star": float(thr_with_noise),
+            "auc": float(auc_with_noise),
             "sens@thr*": float(sens_with_noise),
-            "noise_p":   float(getattr(cfg_nq, "noise_p", 0.01)),
+            "acc": float(acc_with_noise),
+            "f1": float(f1_with_noise),
+            "noise_p": float(getattr(cfg_nq, "noise_p", 0.01)),
         },
         "perf": float(perf),
         "cost": float(cost),

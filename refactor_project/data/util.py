@@ -167,7 +167,7 @@ def nested_cv_eval_fixed_arch(
         Xtr, Ytr = X[tr_idx], Y[tr_idx]
         Xva, Yva = X[va_idx], Y[va_idx]
         # Train on Xtr, evaluate on Xva, thr* calibrated only on Xtr inside train_final_model_end2end
-        a, s, t = train_final_model_end2end(
+        a, s, t, _acc, _f1 = train_final_model_end2end(
             arch_mat, n_qubits, Xtr, Ytr, Xva, Yva, cfg, logger, device=DEVICE
         )
         aucs.append(a)

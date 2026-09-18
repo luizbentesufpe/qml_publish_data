@@ -10,6 +10,20 @@ _CC_BASE = {
 }
 
 CROSS_CIRCLE_SCENARIOS = [
+    # ── S3: +hard budget ──────────────────────────────────────────────
+    {
+        "name": "cc_s3_plus_hard_budget",
+        "semantics_flag": "strong",
+        "notes": ("S2 + hard budget blocking. Sweet-spot: reward → -0.34, budget penalty → 0.0."),
+        "overrides": {
+            **_CC_BASE,
+            "freeze_enc_params": False,
+            "use_focal": False,
+            "hard_block_budget": True,
+            "thr_mode": "soft",
+            "thr_policy": "youden",
+        },
+    },
     # ── S0: mínimo absoluto ───────────────────────────────────────────
     {
         "name": "cc_s0_baseline_minimum",
@@ -22,11 +36,11 @@ CROSS_CIRCLE_SCENARIOS = [
         "overrides": {
             **_CC_BASE,
             "freeze_enc_params": True,
-            "enc_alpha_init": 1.0,     # sobrescreve 0.5 do _CC_BASE
+            "enc_alpha_init": 1.0,  # sobrescreve 0.5 do _CC_BASE
             "use_focal": False,
             "hard_block_budget": False,
             "thr_mode": "hard",
-            "thr_policy": "youden",    # sem efeito em thr_mode=hard — mantido por consistência
+            "thr_policy": "youden",  # sem efeito em thr_mode=hard — mantido por consistência
         },
     },
     # ── S1: +encoding parametrizado ──────────────────────────────────
@@ -57,23 +71,6 @@ CROSS_CIRCLE_SCENARIOS = [
             "freeze_enc_params": False,
             "use_focal": False,
             "hard_block_budget": False,
-            "thr_mode": "soft",
-            "thr_policy": "youden",
-        },
-    },
-    # ── S3: +hard budget ──────────────────────────────────────────────
-    {
-        "name": "cc_s3_plus_hard_budget",
-        "semantics_flag": "strong",
-        "notes": (
-            "S2 + hard budget blocking. "
-            "Sweet-spot: reward → -0.34, budget penalty → 0.0."
-        ),
-        "overrides": {
-            **_CC_BASE,
-            "freeze_enc_params": False,
-            "use_focal": False,
-            "hard_block_budget": True,
             "thr_mode": "soft",
             "thr_policy": "youden",
         },

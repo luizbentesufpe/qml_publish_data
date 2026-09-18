@@ -177,8 +177,13 @@ def eval_metrics_final(model, X, Y, thr: float, device: torch.device | str):
     thr = float(thr)
     yp = (probs >= thr).astype(int)
     tp = int(((yt == 1) & (yp == 1)).sum())
+    tn = int(((yt == 0) & (yp == 0)).sum())
+    fp = int(((yt == 0) & (yp == 1)).sum())
     sens = float(tp) / float(max(n_pos, 1))
-    return float(auc), float(sens)
+    acc = float(tp + tn) / float(max(len(yt), 1))
+    prec = float(tp) / float(max(tp + fp, 1))
+    f1 = 2.0 * prec * sens / max(prec + sens, 1e-9)
+    return float(auc), float(sens), float(acc), float(f1)
 
 
 def focal_loss_with_logits(

@@ -9,6 +9,12 @@ def _blobs_base(n_features: int) -> Dict[str, Any]:
 
     Budgets seguem a mesma razão usada em Breast Cancer/Iris:
     CNOT=(n-1), ENC=2n, ROT=3n.
+
+    IMPORTANTE: contém APENAS campos reais de Config — n_features e
+    cluster_std NÃO entram aqui (apply_overrides é estrito e rejeita
+    chaves que não existem em Config). Eles são passados como chaves
+    IRMÃS de "overrides" em cada dict de cenário (ver abaixo), e o
+    main_blobs.py os repassa direto para o runner, fora do objeto cfg.
     """
     return {
         "use_patch_bank": False,
@@ -25,9 +31,6 @@ def _blobs_base(n_features: int) -> Dict[str, Any]:
         "CNOT_budget": max(1, n_features - 1),
         "ENC_budget": 2 * n_features,
         "ROT_budget": 3 * n_features,
-        # repassado pelo runner (run_one_blobs.py) para load_blobs_pool
-        "n_features": n_features,
-        "cluster_std": 1.0,
     }
 
 
@@ -50,6 +53,8 @@ BLOBS_SCENARIOS: List[Dict[str, Any]] = [
             "classes linearmente separáveis por construção. Caso mais "
             "'fácil' do framework: serve de piso/controle de sanidade."
         ),
+        "n_features": 2,
+        "cluster_std": 1.0,
         "overrides": {
             **_BL_BASE,
             "freeze_enc_params": True,
@@ -70,6 +75,8 @@ BLOBS_SCENARIOS: List[Dict[str, Any]] = [
             "separáveis, α convergido deve ficar próximo de 1.0 para "
             "ambas (sem feature dominante a descobrir)."
         ),
+        "n_features": 2,
+        "cluster_std": 1.0,
         "overrides": {
             **_BL_BASE,
             "freeze_enc_params": False,
@@ -88,6 +95,8 @@ BLOBS_SCENARIOS: List[Dict[str, Any]] = [
             "Balanceado 50/50 por construção do make_blobs — ganho "
             "esperado pequeno, mantido por consistência do protocolo."
         ),
+        "n_features": 2,
+        "cluster_std": 1.0,
         "overrides": {
             **_BL_BASE,
             "freeze_enc_params": False,
@@ -106,6 +115,8 @@ BLOBS_SCENARIOS: List[Dict[str, Any]] = [
             "CNOT_budget=1 reflete a baixa dimensionalidade (2 features) "
             "e a fronteira linear — circuito mínimo deve bastar."
         ),
+        "n_features": 2,
+        "cluster_std": 1.0,
         "overrides": {
             **_BL_BASE,
             "freeze_enc_params": False,
@@ -128,6 +139,8 @@ BLOBS_SCENARIOS: List[Dict[str, Any]] = [
             "(fronteiras não-lineares) e às Círculos Concêntricos "
             "(fronteira radial, XOR-like)."
         ),
+        "n_features": 2,
+        "cluster_std": 1.0,
         "overrides": {
             **_BL_BASE,
             "freeze_enc_params": False,
@@ -171,6 +184,8 @@ def _make_highdim_scenario(n_features: int) -> Dict[str, Any]:
             f"diferentes d não são diretamente comparáveis sem normalizar "
             f"cluster_std por sqrt(n_features)."
         ),
+        "n_features": n_features,
+        "cluster_std": 1.0,
         "overrides": {
             **base,
             "freeze_enc_params": False,

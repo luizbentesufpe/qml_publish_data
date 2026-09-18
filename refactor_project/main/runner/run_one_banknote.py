@@ -3,7 +3,6 @@ from typing import Any, Dict, List, Optional
 
 import numpy as np
 import torch
-import torch as _torch
 
 from refactor_project.data.banknote import load_banknote_pool
 from refactor_project.data.util import (
@@ -60,8 +59,7 @@ def _run_one_seed_banknote(
     #     torch.cuda.set_device(gpu_id)
     # else:
     #     DEVICE = "cpu"
-    import torch as _torch
-    _torch.set_num_threads(1)
+
     DEVICE = "cpu"  # força CPU para evitar OOMs e interferência entre workers
     set_seeds(seed)  # crítico: deve ser a primeira chamada dentro do worker
 
@@ -167,7 +165,7 @@ def _run_one_seed_banknote(
     )
 
     # ── Final holdout ─────────────────────────────────────────────────────
-    auc_ho, sens_ho, thr_ho = train_final_model_end2end(
+    auc_ho, sens_ho, thr_ho, acc_ho, f1_ho = train_final_model_end2end(
         arch_mat,
         int(best_nq),
         X_train_all,
@@ -181,7 +179,7 @@ def _run_one_seed_banknote(
     )
 
     # ── Final holdout ─────────────────────────────────────────────────────
-    auc_with_noise, sens_with_noise, thr_with_noise = train_final_model_end2end(
+    auc_with_noise, sens_with_noise,thr_with_noise, acc_with_noise, f1_with_noise = train_final_model_end2end(
         arch_mat,
         int(best_nq),
         X_train_all,
@@ -239,11 +237,15 @@ def _run_one_seed_banknote(
             "thr_star": float(thr_ho),
             "auc": float(auc_ho),
             "sens@thr*": float(sens_ho),
+            "acc": float(acc_ho),
+            "f1": float(f1_ho),
         },
-        "holdout_noisy": {  # ← adiciona
+        "holdout_noisy": {
             "thr_star": float(thr_with_noise),
             "auc": float(auc_with_noise),
             "sens@thr*": float(sens_with_noise),
+            "acc": float(acc_with_noise),
+            "f1": float(f1_with_noise),
             "noise_p": float(getattr(cfg_nq, "noise_p", 0.01)),
         },
         "perf": float(perf),

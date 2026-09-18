@@ -3,7 +3,6 @@ from typing import Any, Dict, List, Optional
 
 import numpy as np
 import torch
-import torch as _torch
 
 from refactor_project.data.concentric_circles import FEATURE_NAMES, load_concentric_circles_pool
 from refactor_project.data.util import (
@@ -33,7 +32,6 @@ def _run_one_seed_concentric_circles(
     Executa um run completo (search → nested CV → holdout) para
     uma combinação (seed, nq) do dataset Círculos Concêntricos.
     """
-    _torch.set_num_threads(1)
     DEVICE = "cpu"
     set_seeds(seed)
 
@@ -47,10 +45,15 @@ def _run_one_seed_concentric_circles(
 
     # ── Dados completos (PERCENT_EVAL) → holdout ──────────────────────────
     X_full, Y_full = load_concentric_circles_pool(
-        cfg_base, percent_total=int(PERCENT_EVAL), seed=int(seed),
+        cfg_base,
+        percent_total=int(PERCENT_EVAL),
+        seed=int(seed),
     )
     tr_idx, ho_idx = split_holdout(
-        X_full, Y_full, frac=float(cfg_base.holdout_frac), seed=seed,
+        X_full,
+        Y_full,
+        frac=float(cfg_base.holdout_frac),
+        seed=seed,
     )
     X_train_all, Y_train_all = X_full[tr_idx], Y_full[tr_idx]
     X_holdout, Y_holdout = X_full[ho_idx], Y_full[ho_idx]
@@ -80,7 +83,12 @@ def _run_one_seed_concentric_circles(
     cfg_nq.max_qubits = min(10, int(nq) + 2)
 
     for attr in [
-        "feature_bank_size", "n_features", "in_dim", "d_in", "input_dim", "n_inputs",
+        "feature_bank_size",
+        "n_features",
+        "in_dim",
+        "d_in",
+        "input_dim",
+        "n_inputs",
     ]:
         if hasattr(cfg_nq, attr):
             setattr(cfg_nq, attr, in_dim)
@@ -102,27 +110,55 @@ def _run_one_seed_concentric_circles(
 
     # ── RL Search ─────────────────────────────────────────────────────────
     arch_mat, best_nq, best_proxy = run_arch_search_end2end(
-        XtrS, YtrS, XvaS, YvaS,
-        cfg=cfg_nq, logger=nq_logger, seed=seed, device=DEVICE,
+        XtrS,
+        YtrS,
+        XvaS,
+        YvaS,
+        cfg=cfg_nq,
+        logger=nq_logger,
+        seed=seed,
+        device=DEVICE,
     )
     arch_mat = sanitize_architecture(arch_mat, int(best_nq))
 
     # ── Nested CV em TRAIN_ALL ────────────────────────────────────────────
     nested = nested_cv_eval_fixed_arch(
-        arch_mat, X_train_all, Y_train_all,
-        cfg=cfg_nq, n_qubits=int(best_nq), logger=nq_logger, seed=seed, device=DEVICE,
+        arch_mat,
+        X_train_all,
+        Y_train_all,
+        cfg=cfg_nq,
+        n_qubits=int(best_nq),
+        logger=nq_logger,
+        seed=seed,
+        device=DEVICE,
     )
 
     # ── Final holdout ─────────────────────────────────────────────────────
-    auc_ho, sens_ho, thr_ho = train_final_model_end2end(
-        arch_mat, int(best_nq), X_train_all, Y_train_all, X_holdout, Y_holdout,
-        cfg_nq, nq_logger, device=DEVICE, noise=False,
+    auc_ho, sens_ho, thr_ho, acc_ho, f1_ho = train_final_model_end2end(
+        arch_mat,
+        int(best_nq),
+        X_train_all,
+        Y_train_all,
+        X_holdout,
+        Y_holdout,
+        cfg_nq,
+        nq_logger,
+        device=DEVICE,
+        noise=False,
     )
 
     # ── Final holdout (com ruído) ──────────────────────────────────────────
-    auc_with_noise, sens_with_noise, thr_with_noise = train_final_model_end2end(
-        arch_mat, int(best_nq), X_train_all, Y_train_all, X_holdout, Y_holdout,
-        cfg_nq, noise_logger, device=DEVICE, noise=True,
+    auc_with_noise, sens_with_noise, thr_with_noise, acc_with_noise, f1_with_noise = train_final_model_end2end(
+        arch_mat,
+        int(best_nq),
+        X_train_all,
+        Y_train_all,
+        X_holdout,
+        Y_holdout,
+        cfg_nq,
+        noise_logger,
+        device=DEVICE,
+        noise=True,
     )
 
     # ── Lê α/β do logger isolado por seed ──────────────────────────────────
@@ -157,11 +193,15 @@ def _run_one_seed_concentric_circles(
             "thr_star": float(thr_ho),
             "auc": float(auc_ho),
             "sens@thr*": float(sens_ho),
+            "acc": float(acc_ho),
+            "f1": float(f1_ho),
         },
         "holdout_noisy": {
             "thr_star": float(thr_with_noise),
             "auc": float(auc_with_noise),
             "sens@thr*": float(sens_with_noise),
+            "acc": float(acc_with_noise),
+            "f1": float(f1_with_noise),
             "noise_p": float(getattr(cfg_nq, "noise_p", 0.01)),
         },
         "perf": float(perf),

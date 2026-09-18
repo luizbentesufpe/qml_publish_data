@@ -6,6 +6,7 @@ os.environ["MKL_NUM_THREADS"] = "1"
 os.environ["OPENBLAS_NUM_THREADS"] = "1"
 os.environ["NUMEXPR_NUM_THREADS"] = "1"
 os.environ["VECLIB_MAXIMUM_THREADS"] = "1"
+os.environ["LIGHTNING_NUM_THREADS"] = "1"
 
 
 from main.main_banknote import main_banknote  # noqa: I001
@@ -13,7 +14,8 @@ from main.main_blobs import main_blobs
 from main.main_breast_cancer import main_breast_cancer
 from main.main_concentric_circles import main_concentric_circles
 from main.main_cross_circle import main_cross_circle
-# from main.main_higgs import main_higgs
+
+from main.main_higgs import main_higgs
 from main.main_iris import main_iris
 from main.main_mnist import main_mnist
 from main.main_moons import main_make_moons
@@ -41,7 +43,7 @@ def parse_args():
             "concentric_circles",
             "stripes",
             "mnist",
-            # "higgs",  # já foi feito
+            "higgs",  # já foi feito
             "all",
         ],
         required=True,
@@ -66,33 +68,21 @@ def run_experiment(name: str, debug: bool):
     if name == "cross_circle":
         main_cross_circle(
             DEBUG=debug,
-            scenario_filter=None,
-            total_core_budget=28,
-            outer_n_jobs=2,
         )
 
     elif name == "make_moons":
         main_make_moons(
             DEBUG=debug,
-            scenario_filter=None,
-            total_core_budget=28,
-            outer_n_jobs=2,
         )
 
     elif name == "banknote":
         main_banknote(
             DEBUG=debug,
-            scenario_filter=None,
-            total_core_budget=28,
-            outer_n_jobs=2,
         )
 
     elif name == "breast_cancer":
         main_breast_cancer(
             DEBUG=debug,
-            scenario_filter=None,
-            total_core_budget=28,
-            outer_n_jobs=2,
         )
 
     elif name == "iris":
@@ -114,13 +104,13 @@ def run_experiment(name: str, debug: bool):
         main_mnist(DEBUG=debug)
 
     # ── Higgs: já foi feito — dispatch comentado ──────────────────────
-    # elif name == "higgs":
-    #     main_higgs(
-    #         DEBUG=debug,
-    #         scenario_filter=None,
-    #         total_core_budget=28,
-    #         outer_n_jobs=2,
-    #     )
+    elif name == "higgs":
+        main_higgs(
+            DEBUG=debug,
+            scenario_filter=None,
+            total_core_budget=28,
+            outer_n_jobs=2,
+        )
 
     else:
         raise ValueError(f"Unknown experiment: {name}")
@@ -146,7 +136,7 @@ if __name__ == "__main__":
             "concentric_circles",
             "stripes",
             "mnist",
-            # "higgs",  # já foi feito — fora do "all"
+            "higgs",  # já foi feito — dentro do "all"
         ]
 
         for exp in experiments:

@@ -1157,6 +1157,90 @@ def _plot_alpha_bar_mnist(
     plt.close(fig)
     print(f"[OK] Barplot α (MNIST) salvo: {out_path}")
 
+
+def _plot_alpha_bar_cross_circle(
+    alpha_per_seed: List[Optional[np.ndarray]],
+    out_path: str,
+    title: str = "α convergido — Cross/Circle (grid 3x3)",
+    feature_names: Optional[List[str]] = None,
+) -> None:
+    """
+    Plot do α convergido para as 9 células do grid 3x3 do Cross/Circle.
+
+    BUG FIX: main_cross_circle.py estava chamando _plot_alpha_bar_moons
+    (feita para o dataset Make Moons, 2 features) para plotar o α do
+    Cross/Circle, que na verdade tem 9 features (patch 3x3 achatado,
+    igual ao Stripes). Isso causava mismatch de shape (2 labels/cores
+    vs. vetor de 9 elementos) — o erro era engolido pelo try/except em
+    main_cross_circle.py, que só imprimia um [WARN] no console sem
+    gerar o PNG. Esta função substitui a chamada errada.
+
+    Mesmo layout de _plot_alpha_bar_stripes: heatmap 3x3 (painel
+    esquerdo) + barplot padrão (painel direito) — o heatmap é mais
+    informativo aqui porque o padrão discriminativo do Cross/Circle é
+    espacial (centro preenchido = cruz, centro vazio + bordas = círculo).
+
+    Salva PNG em out_path.
+    """
+    if feature_names is None:
+        try:
+            # cross_circle.py não exporta FEATURE_NAMES — gera default
+            feature_names = [f"p{r}{c}" for r in range(3) for c in range(3)]
+        except Exception:
+            feature_names = [f"p{r}{c}" for r in range(3) for c in range(3)]
+
+    arrays = [np.asarray(a, dtype=np.float32).flatten()[:9] for a in alpha_per_seed if a is not None]
+    if not arrays:
+        print("[WARN] Nenhum α disponível para barplot Cross/Circle.")
+        return
+
+    stacked = np.stack(arrays, axis=0)  # (n_seeds, 9)
+    alpha_mean = stacked.mean(axis=0)
+    alpha_std = stacked.std(axis=0)
+    n_seeds = stacked.shape[0]
+
+    grid_mean = alpha_mean.reshape(3, 3)
+
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
+    fig.suptitle(title, fontsize=13, fontweight="bold")
+
+    # ── painel esquerdo: heatmap 3x3 do α médio ────────────────────────
+    ax = axes[0]
+    im = ax.imshow(grid_mean, cmap="viridis", vmin=0.0, vmax=max(float(alpha_mean.max()), 1.0))
+    ax.set_xticks(range(3))
+    ax.set_yticks(range(3))
+    ax.set_xticklabels(["col 0", "col 1", "col 2"])
+    ax.set_yticklabels(["lin 0", "lin 1", "lin 2"])
+    ax.set_title(f"α médio (grid 3x3)  ·  {n_seeds} seeds", fontsize=11)
+    for r in range(3):
+        for c in range(3):
+            ax.text(
+                c, r, f"{grid_mean[r, c]:.2f}",
+                ha="center", va="center",
+                color="white" if grid_mean[r, c] < 0.6 * grid_mean.max() else "black",
+                fontsize=11, fontweight="bold",
+            )
+    fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04, label="α convergido")
+
+    # ── painel direito: barplot padrão + std ────────────────────────────
+    ax2 = axes[1]
+    x_pos = np.arange(9)
+    colors = plt.cm.viridis(alpha_mean / max(float(alpha_mean.max()), 1e-6))
+    ax2.bar(
+        x_pos, alpha_mean, color=colors, yerr=alpha_std,
+        capsize=4, edgecolor="black", linewidth=0.6,
+    )
+    ax2.axhline(1.0, color="gray", linestyle="--", linewidth=1.0, label="init (α=1.0)")
+    ax2.set_xticks(x_pos)
+    ax2.set_xticklabels(feature_names, rotation=45, ha="right", fontsize=8)
+    ax2.set_title("α médio ± std por célula", fontsize=11)
+    ax2.set_ylabel("α convergido")
+    ax2.legend(fontsize=8)
+
+    plt.tight_layout()
+    plt.savefig(str(out_path), dpi=150, bbox_inches="tight")
+    plt.close(fig)
+    print(f"[OK] Barplot/heatmap α (Cross/Circle) salvo: {out_path}")
     
 class RunningStd:
     def __init__(self):
