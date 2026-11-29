@@ -1,0 +1,237 @@
+{
+  "scaler_type": "mixed",
+  "diagnostico": "Features discriminativas U[-1,1] com MinMaxScaler[-1,1] (omega_efetivo=omega_star). Ruido gaussiano com z-score.",
+  "resultados": [
+    {
+      "omega_star": 0.5,
+      "g_esperado": 0.15915494309189535,
+      "label": "w0.5",
+      "mode": "S0_fixo",
+      "is_controle": false,
+      "scaler_type": "mixed",
+      "auc_mean": 0.5668533333333333,
+      "auc_std": 0.0720095324279628,
+      "auc_per_seed": [
+        0.454,
+        0.5978666666666667,
+        0.6567555555555555,
+        0.6081777777777778,
+        0.5174666666666666
+      ],
+      "alpha_disc_mean": 1.0000009536743164,
+      "n_seeds_ok": 5
+    },
+    {
+      "omega_star": 0.5,
+      "g_esperado": 0.15915494309189535,
+      "label": "w0.5",
+      "mode": "S1_trainavel",
+      "is_controle": false,
+      "scaler_type": "mixed",
+      "auc_mean": 0.9582044444444445,
+      "auc_std": 0.07325763958813235,
+      "auc_per_seed": [
+        0.9989777777777777,
+        0.9990666666666667,
+        0.9811555555555556,
+        0.9994666666666667,
+        0.8123555555555555
+      ],
+      "alpha_disc_mean": 0.4199290439486504,
+      "n_seeds_ok": 5
+    },
+    {
+      "omega_star": 1.0,
+      "g_esperado": 0.3183098861837907,
+      "label": "w1.0",
+      "mode": "S0_fixo",
+      "is_controle": false,
+      "scaler_type": "mixed",
+      "auc_mean": 0.5668533333333333,
+      "auc_std": 0.0720095324279628,
+      "auc_per_seed": [
+        0.454,
+        0.5978666666666667,
+        0.6567555555555555,
+        0.6081777777777778,
+        0.5174666666666666
+      ],
+      "alpha_disc_mean": 1.0000009536743164,
+      "n_seeds_ok": 5
+    },
+    {
+      "omega_star": 1.0,
+      "g_esperado": 0.3183098861837907,
+      "label": "w1.0",
+      "mode": "S1_trainavel",
+      "is_controle": false,
+      "scaler_type": "mixed",
+      "auc_mean": 0.9582044444444445,
+      "auc_std": 0.07325763958813235,
+      "auc_per_seed": [
+        0.9989777777777777,
+        0.9990666666666667,
+        0.9811555555555556,
+        0.9994666666666667,
+        0.8123555555555555
+      ],
+      "alpha_disc_mean": 0.4199290439486504,
+      "n_seeds_ok": 5
+    },
+    {
+      "omega_star": 1.5,
+      "g_esperado": 0.477464829275686,
+      "label": "w1.5",
+      "mode": "S0_fixo",
+      "is_controle": false,
+      "scaler_type": "mixed",
+      "auc_mean": 0.5668533333333333,
+      "auc_std": 0.0720095324279628,
+      "auc_per_seed": [
+        0.454,
+        0.5978666666666667,
+        0.6567555555555555,
+        0.6081777777777778,
+        0.5174666666666666
+      ],
+      "alpha_disc_mean": 1.0000009536743164,
+      "n_seeds_ok": 5
+    },
+    {
+      "omega_star": 1.5,
+      "g_esperado": 0.477464829275686,
+      "label": "w1.5",
+      "mode": "S1_trainavel",
+      "is_controle": false,
+      "scaler_type": "mixed",
+      "auc_mean": 0.9582044444444445,
+      "auc_std": 0.07325763958813235,
+      "auc_per_seed": [
+        0.9989777777777777,
+        0.9990666666666667,
+        0.9811555555555556,
+        0.9994666666666667,
+        0.8123555555555555
+      ],
+      "alpha_disc_mean": 0.4199290439486504,
+      "n_seeds_ok": 5
+    },
+    {
+      "omega_star": 2.3,
+      "g_esperado": 0.7321127382227185,
+      "label": "w2.3",
+      "mode": "S0_fixo",
+      "is_controle": false,
+      "scaler_type": "mixed",
+      "auc_mean": 0.5268711111111112,
+      "auc_std": 0.09145709743702199,
+      "auc_per_seed": [
+        0.49124444444444443,
+        0.4728444444444445,
+        0.5095111111111111,
+        0.7060888888888889,
+        0.4546666666666667
+      ],
+      "alpha_disc_mean": 1.0000009536743164,
+      "n_seeds_ok": 5
+    },
+    {
+      "omega_star": 2.3,
+      "g_esperado": 0.7321127382227185,
+      "label": "w2.3",
+      "mode": "S1_trainavel",
+      "is_controle": false,
+      "scaler_type": "mixed",
+      "auc_mean": 0.9434133333333333,
+      "auc_std": 0.08203137683341166,
+      "auc_per_seed": [
+        0.9908888888888889,
+        0.998,
+        0.9907999999999999,
+        0.7820888888888888,
+        0.9552888888888889
+      ],
+      "alpha_disc_mean": 0.5711792528629303,
+      "n_seeds_ok": 5
+    },
+    {
+      "omega_star": 3.141592653589793,
+      "g_esperado": 1.0,
+      "label": "w_pi",
+      "mode": "S0_fixo",
+      "is_controle": true,
+      "scaler_type": "mixed",
+      "auc_mean": 0.5509422222222223,
+      "auc_std": 0.06771858923807453,
+      "auc_per_seed": [
+        0.4921777777777778,
+        0.540888888888889,
+        0.6709333333333334,
+        0.5681777777777779,
+        0.4825333333333333
+      ],
+      "alpha_disc_mean": 1.0000009536743164,
+      "n_seeds_ok": 5
+    },
+    {
+      "omega_star": 3.141592653589793,
+      "g_esperado": 1.0,
+      "label": "w_pi",
+      "mode": "S1_trainavel",
+      "is_controle": true,
+      "scaler_type": "mixed",
+      "auc_mean": 0.9953511111111111,
+      "auc_std": 0.0037075938089078156,
+      "auc_per_seed": [
+        0.9953333333333333,
+        0.9978666666666667,
+        0.9977777777777778,
+        0.9975999999999998,
+        0.9881777777777778
+      ],
+      "alpha_disc_mean": 0.947730827331543,
+      "n_seeds_ok": 5
+    },
+    {
+      "omega_star": 6.283185307179586,
+      "g_esperado": 2.0,
+      "label": "w_2pi",
+      "mode": "S0_fixo",
+      "is_controle": true,
+      "scaler_type": "mixed",
+      "auc_mean": 0.517768888888889,
+      "auc_std": 0.032683362626764606,
+      "auc_per_seed": [
+        0.46928888888888887,
+        0.5528888888888889,
+        0.5189777777777778,
+        0.4948444444444444,
+        0.5528444444444445
+      ],
+      "alpha_disc_mean": 1.0000009536743164,
+      "n_seeds_ok": 5
+    },
+    {
+      "omega_star": 6.283185307179586,
+      "g_esperado": 2.0,
+      "label": "w_2pi",
+      "mode": "S1_trainavel",
+      "is_controle": true,
+      "scaler_type": "mixed",
+      "auc_mean": 0.7416,
+      "auc_std": 0.09481374490137086,
+      "auc_per_seed": [
+        0.8385777777777778,
+        0.7844,
+        0.6221777777777777,
+        0.6333333333333333,
+        0.8295111111111112
+      ],
+      "alpha_disc_mean": 0.4812122374773026,
+      "n_seeds_ok": 5
+    }
+  ],
+  "p3_n_ok": 3,
+  "p3_total": 6,
+  "p3_verified": false
+}

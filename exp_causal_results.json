@@ -1,0 +1,24 @@
+{
+  "omega_star": 2.3,
+  "g_esperado": 0.7321127382227185,
+  "N": 6000,
+  "steps": 6000,
+  "predictions": {
+    "P1_eps_fixo_min": 0.05,
+    "P1_eps_fixo_pred": 0.077,
+    "P2_g_tol": 0.1,
+    "P2_conv_min": 5,
+    "P3_eps_trein_max": 0.005,
+    "P4_gap_min": 0.05
+  },
+  "eps_fixo": 0.13583943846350952,
+  "eps_trein": 0.0,
+  "gap": 0.13583943846350952,
+  "g_mean_conv": 0.7321126547935437,
+  "n_conv": 17,
+  "n_total": 18,
+  "P1": true,
+  "P2": true,
+  "P3": true,
+  "P4": true
+}

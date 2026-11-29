@@ -1,0 +1,331 @@
+\chapter{Metodologia}
+\label{chap:metodologia}
+
+\section{Metodologia Utilizada}
+\label{sec:metodologia_utilizada}
+
+Esta seção detalha os conjuntos metodológicos técnico-científicos adotados
+para alcançar os objetivos propostos nesta tese. São descritos o método de
+pesquisa, a abordagem, o ambiente de simulação, os instrumentos de coleta
+e seleção de dados, os algoritmos implementados, o protocolo de avaliação
+e os critérios de reprodutibilidade adotados.
+
+\subsection{Método Experimental}
+\label{subsec:metodo_experimental}
+
+Conforme \citeonline{Creswell2014}, este trabalho adota um \textit{design}
+experimental quantitativo para investigar e comparar o desempenho do
+\gls{EQAS} frente aos paradigmas estabelecidos de busca de arquiteturas
+quânticas. Esta abordagem permite uma análise objetiva e mensurável das
+variáveis em estudo --- em particular, o impacto da co-otimização de
+\textit{encoding}, topologia e número de \textit{qubits} no mesmo
+\gls{MDP} sobre o desempenho de classificação de \glspl{VQC}.
+
+O experimento central é uma ablação controlada em quatro cenários
+(S0$\to$S1$\to$S2$\to$S3), cada um introduzindo uma componente adicional
+do \gls{EQAS}, permitindo isolar empiricamente a contribuição de cada
+mecanismo. Experimentos complementares de controle de escala e varredura
+de frequência $\omega^*$ verificam os mecanismos causais subjacentes.
+
+\subsection{Abordagem Quantitativa}
+\label{subsec:abordagem_quantitativa}
+
+Seguindo \citeonline{Trochim2006}, este trabalho adota uma abordagem
+quantitativa que oferece precisão na coleta e análise de resultados.
+As métricas primárias são a \gls{AUC} da curva \gls{ROC} e a acurácia
+de classificação, avaliadas sob protocolo de validação cruzada aninhada
+(\textit{nested} CV $3\times3$) com intervalo de confiança
+\textit{bootstrap} de $95\%$. A abordagem quantitativa assegura a
+objetividade e a replicabilidade dos resultados, permitindo a comparação
+direta com trabalhos anteriores de \gls{RL}-QAS.
+
+A escolha da \gls{AUC} como métrica primária é motivada por sua robustez
+a desequilíbrios de classe e por seu uso consolidado em benchmarks de
+aprendizado de máquina tabular~\cite{Ferri2009}. A acurácia é reportada
+como métrica secundária para facilitar a comparação com
+\citeonline{Kolle2025QuantumTasks}, cujo protocolo a adota como métrica
+primária.
+
+\subsection{Natureza Aplicada}
+\label{subsec:natureza_aplicada}
+
+O projeto tem natureza aplicada, buscando resolver um problema prático
+na busca automática de arquiteturas de \glspl{VQC} para classificação
+tabular, alinhado ao ``Quadrante de Pasteur'' de \citeonline{Stokes1997}.
+O \gls{EQAS} não apenas propõe soluções de engenharia, mas contribui
+para a compreensão dos mecanismos que determinam a eficácia do
+\textit{encoding} em circuitos quânticos parametrizados, unindo pesquisa
+orientada a uso e pesquisa fundamental na tradição do quadrante
+pasteuriano.
+
+\subsection{Ambiente de Simulação}
+\label{subsec:ambiente_simulacao}
+
+Os experimentos foram conduzidos em um laboratório virtual,
+conforme \citeonline{Bell2014}, utilizando simuladores de circuitos
+quânticos. O simulador adotado é o \textbf{PennyLane}~\cite{Bergholm2018},
+executado em modo \texttt{default.qubit} (simulação exata de vetor de
+estado) em \gls{CPU}. O agente de busca foi implementado em
+\textbf{PyTorch}~\cite{Paszke2019}, com interface de ambiente
+compatível com o padrão OpenAI Gym~\cite{Brockman2016}.
+
+\textbf{Limitações do ambiente de simulação.} Os experimentos são
+realizados inteiramente em simulador clássico, não em hardware quântico
+real (\gls{QPU}). O ruído de hardware \gls{NISQ} é modelado indiretamente
+via \textit{hard budget} de portas (Seção~\ref{subsec:parametros}),
+mas não via canais de ruído físicos (despolarização, decoerência).
+A validade dos resultados em hardware real constitui trabalho futuro.
+
+\subsection{Seleção e Preparação dos Datasets}
+\label{subsec:datasets}
+
+Foram selecionados 10 \textit{datasets} de classificação binária
+para avaliar o \gls{EQAS}, organizados em duas categorias:
+
+\begin{itemize}
+  \item \textbf{Variáveis} (7 \textit{datasets}): apresentam variação
+    de desempenho entre os cenários de ablação, permitindo isolar
+    o efeito de cada componente do \gls{EQAS}. São eles:
+    BC~Wisconsin~(BCW)~\cite{Wolberg1995},
+    Banknote Authentication~\cite{Lohweg2013},
+    Iris~(classes~2~e~3)~\cite{Fisher1936},
+    Make~Moons, MNIST~3v8~\cite{LeCun1998},
+    HIGGS~\cite{Baldi2014} e Concentric~Circles.
+
+  \item \textbf{Triviais} (3 \textit{datasets}): apresentam
+    $\text{AUC}=1{,}0$ em todos os cenários de ablação
+    (Stripes, Blobs, Cross~\&~Circle), sendo excluídos
+    da análise estatística principal mas mantidos para
+    verificação de consistência.
+\end{itemize}
+
+Os critérios de seleção priorizaram: (i)~diversidade de distribuição
+marginal das \textit{features}, para testar o \textit{encoding}
+treinável em diferentes regimes; (ii)~variação no número de
+\textit{features} ($d \in [2, 28]$), para avaliar a escalabilidade
+do orçamento rígido; e (iii)~compatibilidade com benchmarks existentes
+de \gls{RL}-QAS~\cite{Kolle2025QuantumTasks}.
+
+\textbf{Pré-processamento.} Todas as \textit{features} foram
+padronizadas via \textit{z-score} (\texttt{StandardScaler}),
+resultando em distribuição marginal aproximadamente gaussiana
+com $\mu=0$ e $\sigma=1$. Os rótulos foram codificados como
+binários $\{0,1\}$. Para o MNIST~3v8, as imagens foram previamente
+aplanadas em vetores de 64 dimensões e submetidas ao mesmo
+pré-processamento tabular.
+
+\subsection{Protocolo de Avaliação}
+\label{subsec:protocolo}
+
+O protocolo adotado é o mais rigoroso aplicado até o momento em
+\gls{RL}-QAS tabular (Contribuição~6), composto por três camadas
+de avaliação:
+
+\subsubsection*{Validação Cruzada Aninhada (\textit{Nested} CV $3\times3$)}
+
+A validação cruzada aninhada~\cite{Kohavi1995} com
+$k_{\text{outer}}=3$ e $k_{\text{inner}}=3$ \textit{folds} é
+utilizada para estimar o desempenho de generalização sem viés de
+seleção de modelo. O \textit{loop} externo particiona os dados em
+treino/teste; o \textit{loop} interno conduz a busca arquitetural.
+O resultado reportado é a \gls{AUC} média sobre os 3 \textit{folds}
+externos.
+
+\subsubsection*{Múltiplas Seeds e Intervalo de Confiança
+\textit{Bootstrap}}
+
+Para cada \textit{dataset} e cenário, o experimento completo é
+repetido com 5 seeds distintas ($\{0, 1, 2, 3, 4\}$), totalizando
+$5 \times 3 = 15$ avaliações por combinação (cenário, \textit{dataset}).
+O intervalo de confiança de $95\%$ é estimado por \textit{bootstrap}
+com $B=1000$ reamostras~\cite{Efron1994}, reportando o intervalo
+$[\hat{\mu}_{2{,}5\%},\, \hat{\mu}_{97{,}5\%}]$.
+
+O protocolo resulta em mais de 450 execuções completas do pipeline
+de busca arquitetural, com duração aproximada de $1\text{h}30\text{min}$
+por seed por \textit{dataset} em \gls{CPU} de 28 núcleos.
+
+\subsubsection*{Teste Estatístico e Tamanho de Efeito}
+
+A comparação entre cenários é realizada pelo teste de Wilcoxon
+\textit{signed-rank} unilateral~\cite{Wilcoxon1945}, com $N=7$
+\textit{datasets} variáveis como unidade de análise. O tamanho de
+efeito é quantificado por $r = Z/\sqrt{N}$~\cite{Cohen1988}.
+Para a comparação S1~$>$~S0: $W=28$ (máximo possível),
+$p=0{,}0078$, $r=0{,}914$ (efeito muito grande).
+
+\subsection{Métricas de Avaliação}
+\label{subsec:metricas}
+
+\begin{itemize}
+  \item \textbf{\gls{AUC}} (\textit{Area Under the ROC Curve}):
+    métrica primária para comparação entre cenários. Robusta a
+    desequilíbrios de classe e invariante a limiares de
+    classificação~\cite{Fawcett2006}.
+
+  \item \textbf{Sensibilidade} ($\text{sens}@\hat{\tau}$): fração
+    de positivos corretamente classificados no limiar $\hat{\tau}$
+    ótimo pelo critério de Youden~\cite{Youden1950}.
+
+  \item \textbf{Acurácia e F1}: reportadas no \textit{holdout} final
+    para comparação com \citeonline{Kolle2025QuantumTasks}.
+
+  \item \textbf{Custo do circuito}: métrica composta
+    $\text{custo} = \text{depth} + 2 \times n_{\mathrm{CNOT}}
+    + 0{,}2 \times n_q$, incorporada à função de recompensa
+    do agente.
+
+  \item \textbf{$\rho(g_i, \text{MI})$}: correlação de Spearman
+    entre os parâmetros de \textit{encoding} convergidos $g_i$
+    e a informação mútua $I(X_i; Y)$ por \textit{feature},
+    utilizada como diagnóstico de interpretabilidade
+    (Contribuição~4). Valor observado: $\rho = 0{,}905$.
+\end{itemize}
+
+\subsection{Reprodutibilidade e Controle de Seeds}
+\label{subsec:reproducibilidade}
+
+Todos os experimentos são reprodutíveis a partir das seeds declaradas.
+O controle de aleatoriedade é realizado em três níveis:
+(i)~\texttt{numpy.random.default\_rng(seed)} para geração de dados
+sintéticos e partições de validação cruzada;
+(ii)~\texttt{torch.manual\_seed(seed)} e
+\texttt{torch.cuda.manual\_seed\_all(seed)} para inicialização de
+pesos do agente; e
+(iii)~\texttt{pennylane} com backend determinístico
+(\texttt{default.qubit}).
+
+Os scripts de reprodução, os JSONs de resultados por seed e os
+arquivos de configuração estão disponíveis no repositório do projeto.
+A duração total dos experimentos reportados é de aproximadamente
+$450 \times 1\text{h}30\text{min} \approx 675$ horas de \gls{CPU},
+executadas em servidor dedicado do CIn/UFPE.
+
+\subsection{Implementação do Baseline}
+\label{subsec:impl_baseline}
+
+O cenário S0 instancia o paradigma de
+\citeonline{Dai2024QuantumLearning} (Definição~IV.1): encoding
+fixo predefinido ($\alpha_i=1{,}0$, congelado) e busca \gls{RL}
+da topologia variacional. As diferenças em relação ao
+\gls{RL}-QMLAS original são: (i)~agente N-Step DDQN em vez do
+DQN do Dai; (ii)~\textit{datasets} de classificação tabular
+distintos; e (iii)~protocolo \textit{nested} CV $3\times3$ em vez
+de \textit{hold-out} simples. O S0 é apresentado como instância
+do \textbf{paradigma} de Dai, não como reimplementação exata
+do sistema.
+
+\subsection{Comparação com \citeonline{Kolle2025QuantumTasks}}
+\label{subsec:impl_kolle}
+
+O código oficial de \citeonline{Kolle2025QuantumTasks} foi executado
+com os \textit{datasets} do \gls{EQAS} para posicionamento qualitativo.
+As diferenças de protocolo são declaradas na
+Tabela~\ref{tab:parametros} e impedem comparação quantitativa direta.
+O objetivo é verificar que o \gls{EQAS} opera em domínios de problema
+compatíveis com o único baseline de \gls{RL}-QAS tabular existente
+na literatura.
+
+\subsection{Parâmetros Utilizados}
+\label{subsec:parametros}
+
+Os Quadros~\ref{tab:parametros} e~\ref{tab:budgets} resumem os
+principais parâmetros do \gls{EQAS} e dos baselines.
+
+\begin{quadro}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\caption{Parâmetros gerais utilizados nos experimentos.}
+\label{tab:parametros}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llll}
+\hline
+\textbf{Parâmetro} & \textbf{EQAS} &
+  \textbf{Kölle 2025} & \textbf{Descrição} \\
+\hline
+Agente RL &
+  N-Step DDQN ($n=15$) & PPO &
+  Algoritmo de aprendizado por reforço \\
+Encoding &
+  Angle afim per-feature $(\alpha_i, \beta_i)$ & Amplitude (L2) &
+  Tipo de encoding de dados clássicos \\
+$B_{\mathrm{ENC}}$ &
+  $2d$ a $2d$ (por dataset, Quadro~\ref{tab:budgets}) & --- &
+  Budget de gates de encoding \\
+$B_{\mathrm{ROT}}$ &
+  $\approx 1{,}5 \times B_{\mathrm{ENC}}$ (por dataset) & --- &
+  Budget de gates de rotação \\
+$B_{\mathrm{CNOT}}$ &
+  $\approx 0{,}4 \times B_{\mathrm{ENC}}$ (por dataset) & --- &
+  Budget de portas CNOT \\
+$L_{\max}$ & 20 & 10 &
+  Profundidade máxima do circuito \\
+Qubits & 4--10 (dinâmico) & 2--5 (fixo) &
+  Número de qubits \\
+Seeds & 5 ($\{0,1,2,3,4\}$) & 5 runs &
+  Repetições independentes \\
+Protocolo & Nested CV $3\times3$ & Hold-out 70/30 &
+  Protocolo de avaliação \\
+CI & Bootstrap 95\% ($B=1000$) & --- &
+  Intervalo de confiança \\
+Simulador &
+  PennyLane \texttt{default.qubit} & JAX/PennyLane &
+  Backend de simulação quântica \\
+Otimizador (VQC) &
+  Adam (grupos: $\theta$, $\alpha\beta$, \textit{head}) & Adam &
+  Otimizador de parâmetros variacionais \\
+Métrica primária & AUC &
+  Accuracy$_{\max}$ (treino) &
+  Métrica de desempenho reportada \\
+\hline
+\end{tabular}%
+}
+\fonte{Elaborado pelo autor.}
+\end{quadro}
+
+\begin{quadro}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\caption{Orçamento rígido de portas (\textit{hard budget}) por
+  dataset. Valores definidos com base no número de \textit{features}
+  $d$ e na complexidade esperada da fronteira de decisão.}
+\label{tab:budgets}
+\begin{tabular}{lcccccc}
+\hline
+\textbf{Dataset} & $d$ &
+  $B_{\mathrm{ENC}}$ & $B_{\mathrm{ROT}}$ & $B_{\mathrm{CNOT}}$ &
+  $L_{\max}$ & \textit{start\_qubits} \\
+\hline
+BC Wisconsin      &  9 & 18 & 27 & 8 & 20 & 4 \\
+Banknote          &  4 &  8 & 12 & 3 & 20 & 4 \\
+Iris              &  4 &  8 & 12 & 3 & 20 & 4 \\
+Make Moons        &  2 &  4 &  8 & 4 & 20 & 4 \\
+MNIST 3v8         &  8 & 16 & 24 & 7 & 20 & 4 \\
+HIGGS             & 28 & 14 & 20 & 4 & 20 & 4 \\
+Conc.\ Circles    &  2 &  4 &  8 & 2 & 20 & 4 \\
+Stripes           &  9 & 18 & 27 & 8 & 20 & 4 \\
+Blobs             &  2 &  2 &  3 & 1 & 20 & 4 \\
+Cross \& Circle   &  2 &  9 & 17 & 2 & 20 & 4 \\
+\hline
+\end{tabular}
+\fonte{Elaborado pelo autor.}
+\nota{$B_{\mathrm{ENC}}$ foi definido seguindo o critério
+  $B_{\mathrm{ENC}} \approx 2d$, garantindo capacidade mínima de
+  representação por \textit{feature}. Para o HIGGS ($d=28$), o
+  valor foi ajustado para $B_{\mathrm{ENC}}=14$ visando viabilidade
+  computacional. $B_{\mathrm{ROT}}$ segue a proporção
+  $B_{\mathrm{ROT}} \approx 1{,}5 \times B_{\mathrm{ENC}}$ na
+  maioria dos datasets, refletindo que o bloco variacional requer
+  mais gates de rotação do que o bloco de encoding para ajustar
+  os coeficientes espectrais. Datasets com fronteira não-linear pura
+  (Make Moons, Conc.\ Circles) utilizam proporção $2\times$,
+  compensando o menor número de \gls{CNOT} com mais rotações.
+  $B_{\mathrm{CNOT}}$ segue a proporção
+  $B_{\mathrm{CNOT}} \approx 0{,}4 \times B_{\mathrm{ENC}}$,
+  refletindo o maior custo de \gls{CNOT} em hardware \gls{NISQ}
+  e a necessidade de manter a profundidade dentro dos limites de
+  decoerência. Cross \& Circle usa os valores padrão do
+  \texttt{Config} base (sem arquivo de ablação específico).
+  Todos os valores foram validados empiricamente durante a fase
+  de desenvolvimento do framework.}
+\end{quadro}

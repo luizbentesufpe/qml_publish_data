@@ -1,0 +1,26 @@
+====================================================================
+CONTROLE DE ESCALA — Veredicto
+====================================================================
+
+Dataset: y = 1[sin(2.3·x1) + sin(2.3·x7) > 0]
+ω* = 2.3  |  ω*/π = 0.7321
+
+Resultados por variante:
+  scale_s0_g100             α_init=1.000  freeze=True  scaler=standard  AUC=0.5230 ± 0.0316
+  scale_s0_g050             α_init=0.500  freeze=True  scaler=standard  AUC=0.6716 ± 0.0915
+  scale_s0_g033             α_init=0.333  freeze=True  scaler=standard  AUC=0.7256 ± 0.0675
+  scale_s0_g016             α_init=0.159  freeze=True  scaler=standard  AUC=0.6850 ± 0.1676
+  scale_s0_minmax           α_init=1.000  freeze=True  scaler=minmax    AUC=0.4881 ± 0.0240
+  scale_s1_ref              α_init=0.500  freeze=False  scaler=standard  AUC=0.9095 ± 0.1011
+
+Predições pré-registradas:
+  P1_escala_nao_fecha_gap: VERIFICADA
+    Escala melhora mas não fecha o gap → efeito espectral confirmado
+  P2_minmax_nao_fecha_gap: VERIFICADA
+    Mesmo janela perfeita, encoding fixo perde → efeito espectral
+  P3_alpha_converge_omega_star: NÃO VERIFICADA
+    α convergido (0.4278) ≠ ω*/π (0.7321) → mecanismo não é casamento espectral direto
+  P4_treinabilidade_domina: NÃO VERIFICADA
+    Escala explica mais que treinabilidade → revisar argumento
+
+====================================================================

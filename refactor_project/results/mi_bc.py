@@ -15,7 +15,7 @@ from scipy.stats import spearmanr
 from sklearn.feature_selection import mutual_info_classif
 from sklearn.preprocessing import StandardScaler
 
-ROOT = pathlib.Path("/home/luizf/Desktop/projeto_refact/refactor_project")
+ROOT = pathlib.Path("/home/luizf/Pictures/resultados_finais_doc")
 
 FEATURE_NAMES = [
     "radius",
@@ -71,14 +71,14 @@ print("-" * 40)
 for i, name in enumerate(FEATURE_NAMES):
     print(f"{name:<20} {mi[i]:>8.4f} {mi_norm[i]:>9.4f}")
 
-# ── 3. Carrega α do VQC (BC Wisconsin S4) ─────────────────────────────────
-print("\n[INFO] Carregando α do VQC (S4)...")
+# ── 3. Carrega α do VQC (BC Wisconsin S1) ─────────────────────────────────
+print("\n[INFO] Carregando α do VQC (S1)...")
 pub_dir = ROOT / "publication_out_breast_cancer"
 alpha_list = []
 ki_list = []
 
 for j in sorted(pub_dir.rglob("results_*.json")):
-    if "s4" not in j.stem.lower():
+    if "s1" not in j.stem.lower():
         continue
     data = json.loads(j.read_text())
     for s in data.get("best_rlqcv_per_seed", []):
@@ -110,7 +110,7 @@ for j in sorted(pub_dir.rglob("results_*.json")):
         ki_list.append(ki)
 
 if not alpha_list:
-    raise SystemExit(f"[ERROR] Nenhum arquivo S4 encontrado em: {pub_dir}")
+    raise SystemExit(f"[ERROR] Nenhum arquivo S1 encontrado em: {pub_dir}")
 
 alpha_all = np.stack(alpha_list)
 ki_all = np.stack(ki_list)
@@ -136,9 +136,9 @@ rho_mi_ak, p_mi_ak = spearmanr(mi, alpha_over_ki)
 shap_abs = None
 shap_norm = None
 for shap_name in [
-    "shap_results_breast_cancer_s4.json",
-    "shap_results_bc_s4.json",
-    "shap_bc_s4.json",
+    "shap_results_breast_cancer_s1.json",
+    "shap_results_bc_s1.json",
+    "shap_bc_s1.json",
 ]:
     shap_json = ROOT / "results" / "shap" / shap_name
     if shap_json.exists():

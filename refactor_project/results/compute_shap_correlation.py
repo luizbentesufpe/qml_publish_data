@@ -7,7 +7,7 @@ Uso:
     cd /home/luizf/Desktop/projeto_refact/refactor_project
     python3 compute_shap_correlation_v2.py --all
     python3 compute_shap_correlation_v2.py --dataset banknote
-    python3 compute_shap_correlation_v2.py --dataset breast_cancer --scenario s4
+    python3 compute_shap_correlation_v2.py --dataset breast_cancer --scenario s3
 
 Saída (em results/shap/):
     shap_summary_<dataset>.png
@@ -50,7 +50,7 @@ def _find_root() -> pathlib.Path:
     return pathlib.Path(".")
 
 
-ROOT = _find_root()
+ROOT = pathlib.Path("/home/luizf/Pictures/resultados_finais_doc")
 sys.path.insert(0, str(ROOT))
 
 OUT_DIR = ROOT / "results" / "shap"
@@ -205,7 +205,7 @@ def _load_via_framework(dataset_name: str, seed: int = 42):
 # ── Carrega α do JSON de resultado ───────────────────────────────────────────
 
 
-def load_alpha_from_results(dataset: str, scenario: str = "s4") -> dict:
+def load_alpha_from_results(dataset: str, scenario: str = "s3") -> dict:
     """
     Carrega α médio (média entre seeds) do JSON de resultado do RL-QAS.
     Busca em publication_out_<dataset>/ com correspondência flexível.
@@ -288,7 +288,7 @@ def load_alpha_from_results(dataset: str, scenario: str = "s4") -> dict:
 # ── Análise principal ─────────────────────────────────────────────────────────
 
 
-def run_shap_analysis(dataset: str, scenario: str = "s4", seed: int = 42) -> dict:
+def run_shap_analysis(dataset: str, scenario: str = "s3", seed: int = 42) -> dict:
     print(f"\n{'=' * 65}")
     print(f"  SHAP Analysis: {dataset.upper()}  [scenario={scenario}]")
     print(f"{'=' * 65}")
@@ -523,7 +523,7 @@ def main():
     parser.add_argument("--dataset", choices=ALL_DATASETS_WITH_HIGGS, help="Dataset específico")
     parser.add_argument("--all", action="store_true", help="Roda todos os datasets exceto Higgs")
     parser.add_argument("--all-with-higgs", action="store_true", help="Roda todos incluindo Higgs")
-    parser.add_argument("--scenario", default="s4", help="Tag do cenário (default: s4)")
+    parser.add_argument("--scenario", default="s3", help="Tag do cenário (default: s3)")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 

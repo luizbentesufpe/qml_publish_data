@@ -1,0 +1,344 @@
+{
+  "barrier": {
+    "breast_cancer": {
+      "label": "BC Wisconsin",
+      "s0_auc": 0.648,
+      "s1_auc": 0.974,
+      "delta_auc": 0.32599999999999996,
+      "plateau_z_score": 33.25007437713023,
+      "plateau_min_max": 0.0
+    },
+    "iris": {
+      "label": "Iris",
+      "s0_auc": 0.654,
+      "s1_auc": 0.981,
+      "delta_auc": 0.32699999999999996,
+      "plateau_z_score": 0.0,
+      "plateau_min_max": 0.0
+    },
+    "banknote": {
+      "label": "Banknote",
+      "s0_auc": 0.955,
+      "s1_auc": 0.999,
+      "delta_auc": 0.04400000000000004,
+      "plateau_z_score": 47.85447158147426,
+      "plateau_min_max": 0.0
+    },
+    "make_moons": {
+      "label": "Make Moons",
+      "s0_auc": 0.904,
+      "s1_auc": 0.957,
+      "delta_auc": 0.052999999999999936,
+      "plateau_z_score": 0.0,
+      "plateau_min_max": 0.0
+    },
+    "higgs": {
+      "label": "HIGGS",
+      "s0_auc": 0.593,
+      "s1_auc": 0.661,
+      "delta_auc": 0.06800000000000006,
+      "plateau_z_score": 0.0,
+      "plateau_min_max": 100.0
+    }
+  },
+  "cost": {
+    "breast_cancer": {
+      "label": "BC Wisconsin",
+      "d": 9,
+      "B_ENC": 18,
+      "K_per_feat": 2,
+      "K_min_1pct": 24,
+      "B_needed": 216,
+      "budget_ok": false,
+      "delta_auc": 0.32599999999999996
+    },
+    "iris": {
+      "label": "Iris",
+      "d": 4,
+      "B_ENC": 8,
+      "K_per_feat": 2,
+      "K_min_1pct": 24,
+      "B_needed": 96,
+      "budget_ok": false,
+      "delta_auc": 0.32699999999999996
+    },
+    "banknote": {
+      "label": "Banknote",
+      "d": 4,
+      "B_ENC": 8,
+      "K_per_feat": 2,
+      "K_min_1pct": 24,
+      "B_needed": 96,
+      "budget_ok": false,
+      "delta_auc": 0.04400000000000004
+    },
+    "make_moons": {
+      "label": "Make Moons",
+      "d": 2,
+      "B_ENC": 4,
+      "K_per_feat": 2,
+      "K_min_1pct": 24,
+      "B_needed": 48,
+      "budget_ok": false,
+      "delta_auc": 0.052999999999999936
+    },
+    "higgs": {
+      "label": "HIGGS",
+      "d": 28,
+      "B_ENC": 28,
+      "K_per_feat": 1,
+      "K_min_1pct": 24,
+      "B_needed": 672,
+      "budget_ok": false,
+      "delta_auc": 0.06800000000000006
+    }
+  },
+  "budget": {
+    "breast_cancer": {
+      "label": "BC Wisconsin",
+      "d": 9,
+      "B_ENC": 18,
+      "K_alloc": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "eps_exato_pct": 7.742738165286687,
+      "eps_cota_pct": 6.177783835333192,
+      "delta_auc": 0.32599999999999996
+    },
+    "iris": {
+      "label": "Iris",
+      "d": 4,
+      "B_ENC": 8,
+      "K_alloc": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "eps_exato_pct": 7.742738165286688,
+      "eps_cota_pct": 6.177783835333192,
+      "delta_auc": 0.32699999999999996
+    },
+    "banknote": {
+      "label": "Banknote",
+      "d": 4,
+      "B_ENC": 8,
+      "K_alloc": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "eps_exato_pct": 7.742738165286688,
+      "eps_cota_pct": 6.177783835333192,
+      "delta_auc": 0.04400000000000004
+    },
+    "make_moons": {
+      "label": "Make Moons",
+      "d": 2,
+      "B_ENC": 4,
+      "K_alloc": [
+        2,
+        2
+      ],
+      "eps_exato_pct": 7.742738165286688,
+      "eps_cota_pct": 6.177783835333192,
+      "delta_auc": 0.052999999999999936
+    },
+    "higgs": {
+      "label": "HIGGS",
+      "d": 28,
+      "B_ENC": 28,
+      "K_alloc": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "eps_exato_pct": 13.92084543366375,
+      "eps_cota_pct": 9.26667575299979,
+      "delta_auc": 0.06800000000000006
+    }
+  },
+  "phase": {
+    "breast_cancer": {
+      "label": "BC Wisconsin",
+      "g_esperado": 0.7321127382227185,
+      "features": {
+        "7": {
+          "corr": 0.7766138378137113,
+          "g_mean": 1.167473015841024,
+          "g_std": 0.4353602776183055,
+          "n_conv": 3,
+          "n_tot": 6,
+          "delta_g": 0.43536027761830554
+        },
+        "2": {
+          "corr": 0.7426355329258809,
+          "g_mean": 0.7321127382227185,
+          "g_std": 0.0,
+          "n_conv": 6,
+          "n_tot": 6,
+          "delta_g": 0.0
+        },
+        "0": {
+          "corr": 0.7300285098228154,
+          "g_mean": 0.7321127382227185,
+          "g_std": 0.0,
+          "n_conv": 6,
+          "n_tot": 6,
+          "delta_g": 0.0
+        }
+      },
+      "alpha_s1_real": null
+    },
+    "iris": {
+      "label": "Iris",
+      "g_esperado": 0.7321127382227185,
+      "features": {
+        "3": {
+          "corr": 0.8281292679921265,
+          "g_mean": 1.140315811942742,
+          "g_std": 0.4082030737560384,
+          "n_conv": 3,
+          "n_tot": 6,
+          "delta_g": 0.4082030737200234
+        },
+        "2": {
+          "corr": 0.7864236579383174,
+          "g_mean": 0.7321127410253235,
+          "g_std": 6.266815128413009e-09,
+          "n_conv": 6,
+          "n_tot": 6,
+          "delta_g": 2.8026050369334143e-09
+        },
+        "0": {
+          "corr": 0.4943049533368543,
+          "g_mean": 1.2262204783809287,
+          "g_std": 0.4941077401601223,
+          "n_conv": 3,
+          "n_tot": 6,
+          "delta_g": 0.49410774015821024
+        }
+      },
+      "alpha_s1_real": null
+    },
+    "banknote": {
+      "label": "Banknote",
+      "g_esperado": 0.7321127382227185,
+      "features": {
+        "0": {
+          "corr": 0.7248431441898042,
+          "g_mean": 1.1812595540994815,
+          "g_std": 0.4491467881799658,
+          "n_conv": 3,
+          "n_tot": 6,
+          "delta_g": 0.449146815876763
+        },
+        "1": {
+          "corr": 0.44468775642495895,
+          "g_mean": 0.7321127382227185,
+          "g_std": 0.0,
+          "n_conv": 6,
+          "n_tot": 6,
+          "delta_g": 0.0
+        },
+        "2": {
+          "corr": 0.15588323694404638,
+          "g_mean": 0.7321127382697035,
+          "g_std": 1.0506154875010298e-10,
+          "n_conv": 6,
+          "n_tot": 6,
+          "delta_g": 4.698497146904401e-11
+        }
+      },
+      "alpha_s1_real": null
+    },
+    "make_moons": {
+      "label": "Make Moons",
+      "g_esperado": 0.7321127382227185,
+      "features": {
+        "1": {
+          "corr": 0.731952191986741,
+          "g_mean": 1.1501098305277833,
+          "g_std": 0.41799709230506477,
+          "n_conv": 3,
+          "n_tot": 6,
+          "delta_g": 0.41799709230506477
+        },
+        "0": {
+          "corr": 0.5578811644462631,
+          "g_mean": 0.9411925640503358,
+          "g_std": 0.46751642828679885,
+          "n_conv": 5,
+          "n_tot": 6,
+          "delta_g": 0.2090798258276173
+        }
+      },
+      "alpha_s1_real": null
+    },
+    "higgs": {
+      "label": "HIGGS",
+      "g_esperado": 0.7321127382227185,
+      "features": {
+        "25": {
+          "corr": 0.15101999376028508,
+          "g_mean": 0.7321127382227185,
+          "g_std": 0.0,
+          "n_conv": 6,
+          "n_tot": 6,
+          "delta_g": 0.0
+        },
+        "27": {
+          "corr": 0.11772984645398947,
+          "g_mean": 0.7321127382227185,
+          "g_std": 0.0,
+          "n_conv": 6,
+          "n_tot": 6,
+          "delta_g": 0.0
+        },
+        "3": {
+          "corr": 0.10204212605894375,
+          "g_mean": 0.7321127382227185,
+          "g_std": 0.0,
+          "n_conv": 6,
+          "n_tot": 6,
+          "delta_g": 0.0
+        }
+      },
+      "alpha_s1_real": null
+    }
+  }
+}
